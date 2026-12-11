@@ -187,10 +187,11 @@ html[dir=ltr] .msg.bot{border-bottom-left-radius:14px;border-bottom-right-radius
    runs on this phone's own storage exactly as it does today.
    ===================================================================== */
 var DB = {
-  url: '',            /* e.g. 'https://xxxxxxxx.supabase.co'  (no trailing slash) */
-  key: '',            /* the public anon key */
+  url: 'https://lyqqhviibrenbdfbfzqt.supabase.co',
+  key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx5cXFodmlpYnJlbmJkZmJmenF0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5NzMwMzMsImV4cCI6MjExMjU0OTAzM30.4yYcHbXNIht6SZpO9Okc3ESZU7Yn-IlFUuvRdkKkw_4',
   ownerEmail: '',     /* the owner account email created in Supabase Auth */
-  bucket: 'crewvane'  /* storage bucket for photos and papers */
+  bucket: 'seafarer-docs', /* private bucket: photos and papers */
+  board: 'board'      /* public bucket: board pictures */
 };
 function dbOn(){ return !!(DB.url && DB.key); }
 function dbHeaders(){ return {'apikey':DB.key,'Authorization':'Bearer '+(DB.jwt||DB.key),'Content-Type':'application/json'}; }
@@ -3662,6 +3663,489 @@ function viewBoard(){
   h+='<div class="lite" style="margin-top:14px">'+esc(X('اللوحة دلوقتي شغالة على تليفونك لوحده. عشان المنشورات توصل لبحرية تانيين محتاجة سيرفر مشترك.','For now the board runs on your own phone. Posts reaching other seafarers needs a shared server.'))+'</div>';
   return h;
 }
+</script>
+<script>
+/* =====================================================================
+   CREWVANE CLOUD SYNC — plain XHR, ES5, no external library.
+   Everything is off while DB.url / DB.key are empty.
+   ===================================================================== */
+var SB = { SKEY:'sst_sb', OKEY:'sst_sb_owner', SYNC:'sst_synced', Q:'sst_queue' };
+function sbRead(k){ try{ return LS.get(k,null); }catch(e){ return null; } }
+function sbWrite(k,v){ try{ LS.set(k,v); }catch(e){} }
+function sbNow(){ return Math.floor(new Date().getTime()/1000); }
+function sbX(method,path,body,opts,cb){
+  opts=opts||{};
+  if(!dbOn()){ if(cb) cb('offline'); return; }
+  var x=new XMLHttpRequest();
+  try{ x.open(method, DB.url+path, true); }catch(e){ if(cb) cb('net'); return; }
+  x.setRequestHeader('apikey', DB.key);
+  if(opts.token) x.setRequestHeader('Authorization','Bearer '+opts.token);
+  if(opts.json!==false && body!==null && body!==undefined) x.setRequestHeader('Content-Type','application/json');
+  if(opts.headers){ for(var h in opts.headers){ if(opts.headers.hasOwnProperty(h)) x.setRequestHeader(h,opts.headers[h]); } }
+  x.onreadystatechange=function(){
+    if(x.readyState!==4) return;
+    var out=null;
+    try{ out = x.responseText ? JSON.parse(x.responseText) : null; }catch(e){ out=x.responseText; }
+    var ok = x.status>=200 && x.status<300;
+    var msg = ok?null:((out&&out.message)||('HTTP '+x.status));
+    if(cb) cb(msg,out,x.status);
+  };
+  try{ x.send(body===undefined?null:body); }catch(e){ if(cb) cb('net'); }
+}
+function sbAnon(cb){
+  sbX('POST','/auth/v1/signup','{}',{},function(err,out){
+    if(err||!out||!out.access_token){ if(cb) cb(err||'no-session'); return; }
+    var s={t:out.access_token,r:out.refresh_token,uid:(out.user&&out.user.id)||'',exp:out.expires_at||(sbNow()+3600)};
+    sbWrite(SB.SKEY,s); if(cb) cb(null,s);
+  });
+}
+function sbSession(){ return sbRead(SB.SKEY); }
+function sbOwnerSession(){ return sbRead(SB.OKEY); }
+function sbValid(s){ return !!(s&&s.t&&s.uid&&s.exp&&(s.exp*1000>new Date().getTime()+60000)); }
+function sbEnsure(cb){
+  if(!dbOn()){ if(cb) cb('offline'); return; }
+  var s=sbSession();
+  if(sbValid(s)){ if(cb) cb(null,s); return; }
+  if(s&&s.r){
+    sbX('POST','/auth/v1/token?grant_type=refresh_token',JSON.stringify({refresh_token:s.r}),{},function(err,out){
+      if(err||!out||!out.access_token){ sbAnon(cb); return; }
+      var ns={t:out.access_token,r:out.refresh_token,uid:(out.user&&out.user.id)||s.uid,exp:out.expires_at||(sbNow()+3600)};
+      sbWrite(SB.SKEY,ns); if(cb) cb(null,ns);
+    });
+    return;
+  }
+  sbAnon(cb);
+}
+function sbUid(){ var s=sbSession(); return (s&&s.uid)||''; }
+function sbOwnerSignIn(email,pass,cb){
+  sbX('POST','/auth/v1/token?grant_type=password',JSON.stringify({email:email,password:pass}),{},function(err,out){
+    if(err||!out||!out.access_token){ if(cb) cb(err||'bad-login'); return; }
+    var s={t:out.access_token,r:out.refresh_token,uid:(out.user&&out.user.id)||'',exp:out.expires_at||(sbNow()+3600),email:email};
+    sbWrite(SB.OKEY,s); if(cb) cb(null,s);
+  });
+}
+function sbOwnerToken(){ var s=sbOwnerSession(); return (s&&s.t)||''; }
+function sbRest(table,qs,cb){
+  sbEnsure(function(err,s){
+    if(err){ if(cb) cb(err); return; }
+    sbX('GET','/rest/v1/'+table+(qs||''),null,{token:s.t,json:false},cb);
+  });
+}
+function sbInsert(table,row,cb){
+  sbEnsure(function(err,s){
+    if(err){ if(cb) cb(err); return; }
+    sbX('POST','/rest/v1/'+table,JSON.stringify(row),{token:s.t,headers:{'Prefer':'return=representation'}},cb);
+  });
+}
+function sbUpsert(table,row,cb){
+  sbEnsure(function(err,s){
+    if(err){ if(cb) cb(err); return; }
+    sbX('POST','/rest/v1/'+table,JSON.stringify(row),{token:s.t,headers:{'Prefer':'resolution=merge-duplicates,return=representation'}},cb);
+  });
+}
+function sbPatch(table,qs,patch,cb){
+  sbEnsure(function(err,s){
+    if(err){ if(cb) cb(err); return; }
+    sbX('PATCH','/rest/v1/'+table+qs,JSON.stringify(patch),{token:s.t,headers:{'Prefer':'return=representation'}},cb);
+  });
+}
+function sbOwnerPatch(table,qs,patch,cb){
+  var t=sbOwnerToken();
+  if(!t){ if(cb) cb('no-owner'); return; }
+  sbX('PATCH','/rest/v1/'+table+qs,JSON.stringify(patch),{token:t,headers:{'Prefer':'return=representation'}},cb);
+}
+function sbOwnerGet(table,qs,cb){
+  var t=sbOwnerToken();
+  if(!t){ if(cb) cb('no-owner'); return; }
+  sbX('GET','/rest/v1/'+table+(qs||''),null,{token:t,json:false},cb);
+}
+/* ---------- files ---------- */
+function dataUrlToBytes(du){
+  var i=String(du||'').indexOf(',');
+  if(i<0) return null;
+  var meta=du.slice(0,i), b64=du.slice(i+1), bin=atob(b64), arr=new Uint8Array(bin.length);
+  for(var k=0;k<bin.length;k++) arr[k]=bin.charCodeAt(k);
+  return {bytes:arr.buffer, mime:(meta.match(/data:([^;]+)/)||[,'image/jpeg'])[1]};
+}
+function sbUpload(bucket,path,dataUrl,cb){
+  var d=dataUrlToBytes(dataUrl);
+  if(!d){ if(cb) cb('bad-file'); return; }
+  sbEnsure(function(err,s){
+    if(err){ if(cb) cb(err); return; }
+    sbX('POST','/storage/v1/object/'+bucket+'/'+path,d.bytes,{token:s.t,json:false,headers:{'Content-Type':d.mime,'x-upsert':'true','cache-control':'3600'}},function(e,out){
+      if(cb) cb(e,out);
+    });
+  });
+}
+function sbSign(bucket,path,cb){
+  var t=sbOwnerToken()||((sbSession()||{}).t||'');
+  if(!t){ if(cb) cb('no-auth'); return; }
+  sbX('POST','/storage/v1/object/sign/'+bucket+'/'+path,JSON.stringify({expiresIn:3600}),{token:t},function(err,out){
+    if(err||!out||!out.signedURL){ if(cb) cb(err||'no-url'); return; }
+    if(cb) cb(null, DB.url+'/storage/v1'+out.signedURL);
+  });
+}
+/* ---------- queue for offline writes ---------- */
+function sbQueue(){ return sbRead(SB.Q)||[]; }
+function sbQueuePush(item){
+  if(item&&item._q) return;
+  var q=sbQueue(); for(var i=0;i<q.length;i++){ if(q[i].k&&q[i].k===item.k) return; }
+  if(item) item._q=true;
+  q.push(item); sbWrite(SB.Q,q); sbBar();
+}
+function sbQueueFlush(){
+  var q=sbQueue(); if(!q.length) return;
+  var rest=[];
+  for(var i=0;i<q.length;i++){ (function(it){
+    sbInsert(it.table,it.row,function(err){ if(err) rest.push(it); });
+  })(q[i]); }
+  setTimeout(function(){ sbWrite(SB.Q,rest); sbBar(); },2500);
+}
+function sbBar(){
+  try{
+    var n=sbQueue().length, el=$('syncBar');
+    if(!dbOn()){ if(el&&el.parentNode) el.parentNode.removeChild(el); return; }
+    if(!n && !S.offline){ if(el&&el.parentNode) el.parentNode.removeChild(el); return; }
+    if(!el){
+      el=document.createElement('div'); el.id='syncBar';
+      el.style.cssText='position:fixed;left:0;right:0;bottom:56px;z-index:60;background:#8a5a12;color:#fff;font-size:12px;padding:7px 12px;text-align:center;font-family:inherit';
+      document.body.appendChild(el);
+    }
+    el.innerHTML = n ? esc(X(n+' حاجة لسه ما اتزامنتش — هتتبعت لما النت يرجع',n+' change(s) not synced yet — will send when the network is back'))
+                     : esc(X('مفيش نت — بتشوف آخر نسخة محفوظة على التليفون','No network — showing the copy saved on this phone'));
+  }catch(e){}
+}
+/* ---------- mapping ---------- */
+function sbProfileRow(uid,p){
+  p=p||{};
+  var docs=p.docs||{};
+  var row={ id:uid, full_name:p.name||'', phone:p.phone||'', rank:p.rank||'',
+            seafarer_book_no:p.seamanNo||'', nationality:p.nationality||'',
+            selfie_path: p._selfiePath||'', passport_photo_path: p._passportPath||'' };
+  var exp=p.exp||'', av=p.avail||'';
+  if(!exp||!av){ var jr=S.jobreqs||[]; for(var i=jr.length-1;i>=0;i--){ if(!exp&&jr[i].exp) exp=jr[i].exp; if(!av&&jr[i].avail) av=jr[i].avail; if(exp&&av) break; } }
+  if(exp) row.experience_years=parseInt(exp,10)||null;
+  if(av) row.available_from=av;
+  return row;
+}
+function sbSyncProfile(cb){
+  var uid=sbUid(); if(!uid) return;
+  var p=S.profile||{};
+  if(!p.name||!p.phone){ if(cb) cb(); return; }
+  var docs=p.docs||{}, tasks=[];
+  function upload(kind,field,pathName){
+    if(docs[kind] && String(docs[kind]).indexOf('data:')===0 && !p[field]){
+      tasks.push(function(done){ sbUpload(DB.bucket, uid+'/'+pathName, docs[kind], function(err){
+        if(!err){ p[field]=uid+'/'+pathName; } done(); }); });
+    }
+  }
+  upload('selfie','_selfiePath','selfie.jpg');
+  upload('passport','_passportPath','passport.jpg');
+  var step=function(){
+    if(tasks.length){ var t=tasks.shift(); t(step); return; }
+    sbUpsert('profiles', sbProfileRow(uid,p), function(){ if(cb) cb(); });
+  };
+  step();
+}
+var SB_DONE = {};
+function sbDone(k,id){ var m=SB_DONE; return !!(m[k]&&m[k][id]); }
+function sbMark(k,id){ if(!SB_DONE[k]) SB_DONE[k]={}; SB_DONE[k][id]=1; var raw=sbRead(SB.SYNC)||{}; raw[k]=SB_DONE[k]; sbWrite(SB.SYNC,raw); }
+function sbLoadDone(){ var raw=sbRead(SB.SYNC)||{}; SB_DONE=raw; }
+function sbSyncAll(){
+  if(!dbOn()) return;
+  sbLoadDone();
+  sbSyncProfile(function(){ sbSyncRest(); });
+}
+function sbSyncRest(){
+  var uid=sbUid(); if(!uid) return;
+  /* permits */
+  var pl=S.permits||[];
+  for(var i=0;i<pl.length;i++){ (function(r){
+    if(r.cloud||sbDone('permits',r.id)) return;
+    var row={user_id:uid,kind:'permit',status:'pending',notes:(r.firstTime?X('أول مرة — معندوش دفتر بحارة','First time — no seaman book yet'):''),purpose:(r.purpose||'')};
+    sbInsert('permit_requests',row,function(err,out){ if(!err){ sbMark('permits',r.id); r.cloud=true; } else sbQueuePush({table:'permit_requests',row:row,k:'permit_'+r.id}); });
+  })(pl[i]); }
+  /* card */
+  var ca=S.cardApp||{};
+  if(ca.state==='pending' && !ca.cloud && !sbDone('card','one')){
+    var crow={user_id:uid,status:'pending',card_type:'seafarer'};
+    sbInsert('card_requests',crow,function(err){ if(!err){ sbMark('card','one'); ca.cloud=true; } else sbQueuePush({table:'card_requests',row:crow,k:'card'}); });
+  }
+  /* job applications to real (cloud) jobs */
+  var ja=S.jobapps||[];
+  for(var j=0;j<ja.length;j++){ (function(a){
+    if(a.cloud||sbDone('apps',a.id||a.jobId)) return;
+    if(!a.jobId||String(a.jobId).length!==36) return;
+    var row={user_id:uid,job_id:a.jobId,status:'pending',note:(a.note||'')};
+    sbInsert('job_applications',row,function(err){ if(!err){ sbMark('apps',a.id||a.jobId); a.cloud=true; } else sbQueuePush({table:'job_applications',row:row,k:'app_'+(a.id||a.jobId)}); });
+  })(ja[j]); }
+  /* standing applications -> hidden post carrying the payload */
+  var jr=S.jobreqs||[];
+  for(var k=0;k<jr.length;k++){ (function(q){
+    if(q.cloud||sbDone('reqs',q.id)) return;
+    var payload={t:'apply',rank:q.rank||'',exp:q.exp||'',avail:q.avail||'',certs:q.certs||[],firstTime:!!q.firstTime,name:q.name||'',phone:q.phone||'',at:q.at||new Date().getTime(),state:'new'};
+    var row={user_id:uid,body:'[[APPLY]]'+JSON.stringify(payload),is_hidden:true};
+    sbInsert('posts',row,function(err){ if(!err){ sbMark('reqs',q.id); q.cloud=true; } else sbQueuePush({table:'posts',row:row,k:'req_'+q.id}); });
+  })(jr[k]); }
+  /* shipments */
+  var rq=S.requests||[];
+  for(var m=0;m<rq.length;m++){ (function(r){
+    if(r.cloud||sbDone('reqs2',r.id)) return;
+    var row={user_id:uid,mode:r.mode||'sea',from_place:r.from||r.pol||'',to_place:r.to||r.pod||'',cargo:r.cargo||r.what||r.items||'',status:'new',notes:r.summary||'',contact_name:(S.profile||{}).name||'',contact_phone:(S.profile||{}).phone||''};
+    sbInsert('shipment_requests',row,function(err){ if(!err){ sbMark('reqs2',r.id); r.cloud=true; } else sbQueuePush({table:'shipment_requests',row:row,k:'ship_'+r.id}); });
+  })(rq[m]); }
+  /* board posts */
+  var po=S.posts||[];
+  for(var n=0;n<po.length;n++){ (function(p){
+    if(p.cloud||sbDone('posts',p.id)) return;
+    var send=function(path){
+      var row={user_id:uid,body:p.body||p.text||'',image_path:path||''};
+      sbInsert('posts',row,function(err){ if(!err){ sbMark('posts',p.id); p.cloud=true; } else sbQueuePush({table:'posts',row:row,k:'req_'+q.id}); });
+    };
+    if(p.img&&String(p.img).indexOf('data:')===0){
+      sbUpload(DB.board, uid+'/post_'+p.id+'.jpg', p.img, function(err){ send(err?'':uid+'/post_'+p.id+'.jpg'); });
+    } else send('');
+  })(po[n]); }
+  setTimeout(sbBar,600);
+}
+var sbTimer=null;
+function cloudTouch(){ if(!dbOn()) return; if(sbTimer) clearTimeout(sbTimer); sbTimer=setTimeout(sbSyncAll,700); }
+/* ---------- hydrate from the cloud ---------- */
+function sbHydrate(){
+  if(!dbOn()) return;
+  sbEnsure(function(err){
+    if(err) return;
+    var uid=sbUid(); if(!uid) return;
+    sbRest('profiles','?select=*&id=eq.'+uid,function(e,rows){
+      if(e||!rows||!rows.length) return;
+      var r=rows[0], p=S.profile||(S.profile={docs:{}});
+      if(r.full_name) p.name=r.full_name;
+      if(r.phone) p.phone=r.phone;
+      if(r.rank) p.rank=r.rank;
+      if(r.nationality) p.nationality=r.nationality;
+      if(r.seafarer_book_no) p.seamanNo=r.seafarer_book_no;
+      if(r.selfie_path){ p._selfiePath=r.selfie_path; }
+      if(r.passport_photo_path){ p._passportPath=r.passport_photo_path; }
+      try{ save(); }catch(x){}
+      try{ render(); }catch(x){}
+    });
+    sbRest('permit_requests','?select=*&user_id=eq.'+uid+'&order=created_at.desc',function(e,rows){
+      if(e||!rows) return;
+      var have={}; var cur=S.permits||[];
+      for(var i=0;i<cur.length;i++) have[cur[i].id]=1;
+      for(var j=0;j<rows.length;j++){
+        var r=rows[j]; if(have[r.id]) continue;
+        cur.push({id:r.id,date:(r.created_at||'').slice(0,10),name:(S.profile||{}).name||'',rank:(S.profile||{}).rank||'',state:(r.status==='delivered'?'delivered':(r.status==='rejected'?'rejected':'pending')),cloud:true,firstTime:/أول مرة|first/i.test(r.notes||'')});
+      }
+      S.permits=cur; try{ save(); render(); }catch(x){}
+    });
+    sbRest('card_requests','?select=*&user_id=eq.'+uid+'&order=created_at.desc&limit=1',function(e,rows){
+      if(e||!rows||!rows.length) return;
+      var r=rows[0];
+      if(!S.cardApp||S.cardApp.state==='none'){
+        S.cardApp={state:(r.status==='approved'?'approved':(r.status==='rejected'?'rejected':'pending')),at:(r.created_at||'').slice(0,10),name:(S.profile||{}).name||'',rank:(S.profile||{}).rank||'',cloud:true,discount:r.discount_pct||0};
+        try{ save(); render(); }catch(x){}
+      }
+    });
+    sbRest('jobs','?select=*&order=created_at.desc&limit=40',function(e,rows){
+      if(e||!rows||!rows.length) return;
+      var out=[];
+      for(var i=0;i<rows.length;i++){ var r=rows[i];
+        out.push({id:r.id,rank:r.rank||r.title||'',vessel:r.company||'',route:r.location||'',salary:r.salary||'',desc:r.description||'',exp:'',requires:['selfie','passport'],cloud:true});
+      }
+      S.cloudJobs=out; try{ render(); }catch(x){}
+    });
+    sbRest('shipment_requests','?select=*&user_id=eq.'+uid+'&order=created_at.desc',function(e,rows){
+      if(e||!rows) return;
+      var have={},cur=S.requests||[];
+      for(var i=0;i<cur.length;i++) have[cur[i].id]=1;
+      for(var j=0;j<rows.length;j++){ var r=rows[j]; if(have[r.id]) continue;
+        cur.push({id:r.id,kind:'ship',mode:r.mode||'sea',date:(r.created_at||'').slice(0,10),summary:r.notes||'',from:r.from_place||'',to:r.to_place||'',cargo:r.cargo||'',cloud:true});
+      }
+      S.requests=cur; try{ save(); render(); }catch(x){}
+    });
+    sbQueueFlush();
+  });
+}
+/* ---------- owner console on the cloud ---------- */
+function ownerCloudLogin(){
+  var h='<div class="ownTop"><div class="eb">CREWVANE · OWNER</div><h1>'+esc(X('لوحة التحكم','Owner console'))+'</h1><div class="sb">'+esc(X('دخول المالك','Owner sign-in'))+'</div></div>';
+  h+='<div class="card"><h3>'+esc(X('إيميل المالك وكلمة السر','Owner email and password'))+'</h3>';
+  h+='<div class="hint">'+esc(X('تتكتب مرة واحدة على التليفون ده، وبعدها اللوجة بتفضل مفتوحة.','Typed once on this phone, then the console stays open.'))+'</div>';
+  h+='<div class="field"><label>'+esc(X('الإيميل','Email'))+'</label><input id="owEmail" type="email" dir="ltr" autocapitalize="off" spellcheck="false"></div>';
+  h+='<div class="field"><label>'+esc(X('كلمة السر','Password'))+'</label><input id="owPwd" type="password" dir="ltr"></div>';
+  h+='<div id="owErr" style="color:#e08b8b;font-size:12.5px;margin:6px 0"></div>';
+  h+='<button class="btn gold" type="button" data-myact="owCloudIn">'+esc(X('دخول','Sign in'))+'</button>';
+  h+='<div style="margin-top:14px"><a href="#" class="more" data-myact="owLocal">'+esc(X('دخول محلي (من غير نت)','Local sign-in (no network)'))+'</a></div>';
+  h+='</div>';
+  return h;
+}
+function ownerCloudIn(){
+  var e=gv('owEmail'), p=gv('owPwd');
+  if(!e||!p){ var el=$('owErr'); if(el) el.textContent=X('اكتب الإيميل وكلمة السر','Enter the email and the password'); return; }
+  sbOwnerSignIn(e,p,function(err){
+    if(err){ var el2=$('owErr'); if(el2) el2.textContent=X('الدخول مش ناجح — راجع الإيميل وكلمة السر','Sign-in failed — check the email and password'); return; }
+    try{ LS.set('sst_owner',{ok:true,user:e,hash:'cloud',at:'cloud'}); }catch(x){}
+    ownerLoadAll(function(){ render(); });
+  });
+}
+function ownerLoadAll(cb){
+  var pend=5, done=function(){ pend--; if(pend<=0){ try{ save(); }catch(e){} try{ render(); }catch(e){} if(cb) cb(); } };
+  S.submissions=[]; S.permits=[]; S.jobapps=[]; S.jobreqs=[]; S.ownerCloud={ok:false};
+  sbOwnerGet('profiles','?select=*&order=created_at.desc&limit=200',function(e,rows){
+    if(!e&&rows){ S.ownerCloud.ok=true;
+      for(var i=0;i<rows.length;i++){ var r=rows[i];
+        if(!r.full_name&&!r.phone) continue;
+        S.submissions.push({id:r.id,at:r.created_at?new Date(r.created_at).getTime():0,name:r.full_name||'',phone:r.phone||'',rank:r.rank||'',passportNo:'',seamanNo:r.seafarer_book_no||'',nationality:r.nationality||'',state:(r.is_complete?'approved':'pending'),reason:'',docs:{},cloud:true,selfiePath:r.selfie_path||'',passportPath:r.passport_photo_path||''});
+      }
+    }
+    done();
+  });
+  sbOwnerGet('permit_requests','?select=*&order=created_at.desc&limit=200',function(e,rows){
+    if(!e&&rows){ for(var i=0;i<rows.length;i++){ var r=rows[i];
+      var prof=null; for(var k=0;k<(S.submissions||[]).length;k++){ if(S.submissions[k].id===r.user_id){ prof=S.submissions[k]; break; } }
+      S.permits.push({id:r.id,date:(r.created_at||'').slice(0,10),name:prof?prof.name:'',rank:prof?prof.rank:'',passportNo:'',state:(r.status==='delivered'?'delivered':(r.status==='rejected'?'rejected':'pending')),firstTime:/أول مرة|first/i.test(r.notes||''),cloud:true,uid:r.user_id});
+    } }
+    done();
+  });
+  sbOwnerGet('card_requests','?select=*&order=created_at.desc&limit=200',function(e,rows){
+    if(!e&&rows&&rows.length){ var r=rows[0];
+      S.cardApps=rows; }
+    done();
+  });
+  sbOwnerGet('job_applications','?select=*&order=created_at.desc&limit=200',function(e,rows){
+    if(!e&&rows){ for(var i=0;i<rows.length;i++){ var r=rows[i];
+      S.jobapps.push({id:r.id,jobId:r.job_id,rank:(r.note||''),date:(r.created_at||'').slice(0,10),state:(r.status||'pending'),uid:r.user_id,cloud:true});
+    } }
+    done();
+  });
+  sbOwnerGet('posts','?select=*&order=created_at.desc&limit=200',function(e,rows){
+    if(!e&&rows){
+      for(var i=0;i<rows.length;i++){ var r=rows[i];
+        if(String(r.body||'').indexOf('[[APPLY]]')===0){
+          var d={}; try{ d=JSON.parse(String(r.body).slice(9)); }catch(x){ d={}; }
+          S.jobreqs.push({id:r.id,at:new Date(r.created_at||Date.now()).getTime(),date:(r.created_at||'').slice(0,10),kind:'open',name:d.name||'',phone:d.phone||'',rank:d.rank||'',exp:d.exp||'',avail:d.avail||'',certs:d.certs||[],firstTime:!!d.firstTime,state:d.state||'new',docs:{},uid:r.user_id,cloud:true});
+        }
+      }
+    }
+    done();
+  });
+}
+
+function cloudReqState(id,st){
+  sbOwnerGet('posts','?select=id,body&id=eq.'+id,function(e,rows){
+    if(e||!rows||!rows.length) return;
+    var d={}; try{ d=JSON.parse(String(rows[0].body).slice(9)); }catch(x){}
+    d.state=st;
+    sbOwnerPatch('posts','?id=eq.'+id,{body:'[[APPLY]]'+JSON.stringify(d)},function(){});
+  });
+}
+function discountBlock(){
+  var subs=S.submissions||[], h='<div class="sec"><h2>'+esc(X('نسبة الخصم','Discount percentage'))+'</h2></div><div class="card">';
+  h+='<div class="hint">'+esc(X('بتتحفظ على آخر طلب كارنيه لكل بحار. لو مفيش طلب كارنيه مفيش مكان تتخزن فيه.','Saved on each seafarer\'s latest card request. No card request means nowhere to store it.'))+'</div>';
+  for(var i=0;i<subs.length;i++){ var s=subs[i]; if(!s.cloud) continue;
+    var card=null, ca=S.cardApps||[];
+    for(var k=0;k<ca.length;k++){ if(ca[k].user_id===s.id){ card=ca[k]; break; } }
+    if(!card) continue;
+    h+='<div class="row" style="margin:6px 0;align-items:center"><div class="grow" style="font-size:13px">'+esc(s.name||'—')+'</div>';
+    h+='<input id="disc_'+esc(card.id)+'" type="number" min="0" max="100" value="'+(card.discount_pct||0)+'" style="width:74px;margin:0 6px">';
+    h+='<button class="btn gold sm" type="button" data-myact="cloudDisc" data-id="'+esc(card.id)+'">'+esc(X('حفظ','Save'))+'</button></div>';
+  }
+  return h+'</div>';
+}
+
+/* ---------- document open for the owner ---------- */
+function ownerOpenDoc(uid,which){
+  var path=uid+'/'+(which==='passport'?'passport.jpg':(which==='selfie'?'selfie.jpg':which+'.jpg'));
+  sbSign(DB.bucket,path,function(err,url){
+    if(err||!url){ alert(X('الملف مش موجود على السيرفر','That file is not on the server')); return; }
+    window.open(url,'_blank');
+  });
+}
+/* ---------- boot ---------- */
+function cloudBoot(){
+  if(!dbOn()) return;
+  sbEnsure(function(err){
+    if(err){ S.offline=true; sbBar(); return; }
+    S.offline=false;
+    sbHydrate();
+    if(sbOwnerSession()) ownerLoadAll(function(){});
+    setTimeout(sbBar,900);
+  });
+  window.addEventListener('online',function(){ S.offline=false; sbQueueFlush(); sbHydrate(); });
+  window.addEventListener('offline',function(){ S.offline=true; sbBar(); });
+}
+/* ---------- hooks ---------- */
+(function(){
+  try{
+    var _save=save;
+    save=function(){ var r=_save.apply(null,arguments); try{ cloudTouch(); }catch(e){} return r; };
+  }catch(e){}
+  try{
+    var _oq=ownQueue;
+    ownQueue=function(){ var h=_oq.apply(null,arguments); if(dbOn()&&sbOwnerSession()) { try{ h+=discountBlock(); }catch(e){} } return h; };
+  }catch(e){}
+  try{
+    var _vo=viewOwner;
+    viewOwner=function(){ if(dbOn() && !sbOwnerSession()) return ownerCloudLogin(); return _vo(); };
+  }catch(e){}
+  document.addEventListener('click',function(e){
+    var el=e.target||e.srcElement;
+    while(el&&el!==document){
+      var a=el.getAttribute?el.getAttribute('data-myact'):null;
+      if(a==='owCloudIn'){ if(e.preventDefault) e.preventDefault(); ownerCloudIn(); return; }
+      if(a==='owLocal'){ if(e.preventDefault) e.preventDefault(); try{ LS.set('sst_owner',{ok:true,user:'local',hash:'o1',at:'local'}); }catch(x){} render(); return; }
+      if(a==='ownerDoc'){ if(e.preventDefault) e.preventDefault(); ownerOpenDoc(el.getAttribute('data-uid'),el.getAttribute('data-kind')); return; }
+      if(a==='cloudPermit'){ if(e.preventDefault) e.preventDefault();
+        var id=el.getAttribute('data-id'), st=el.getAttribute('data-st');
+        sbOwnerPatch('permit_requests','?id=eq.'+id,{status:st},function(err){ if(!err){ for(var i=0;i<(S.permits||[]).length;i++){ if(S.permits[i].id===id) S.permits[i].state=(st==='delivered'?'delivered':'rejected'); } render(); } });
+        return; }
+      if(a==='cloudCard'){ if(e.preventDefault) e.preventDefault();
+        var id2=el.getAttribute('data-id'), st2=el.getAttribute('data-st'), disc=el.getAttribute('data-disc');
+        var patch={status:st2}; if(disc!==null&&disc!=='') patch.discount_pct=parseInt(disc,10);
+        sbOwnerPatch('card_requests','?id=eq.'+id2,patch,function(err){ if(!err) render(); });
+        return; }
+      if(a==='cloudReq'){ if(e.preventDefault) e.preventDefault();
+        var id3=el.getAttribute('data-id'), st3=el.getAttribute('data-st');
+        sbOwnerGet('posts','?select=id,body&id=eq.'+id3,function(e2,rows){
+          if(e2||!rows||!rows.length) return;
+          var body=rows[0].body, d={}; try{ d=JSON.parse(String(body).slice(9)); }catch(x){}
+          d.state=st3;
+          sbOwnerPatch('posts','?id=eq.'+id3,{body:'[[APPLY]]'+JSON.stringify(d)},function(e3){ if(!e3) render(); });
+        });
+        return; }
+      var pb=el.getAttribute?el.getAttribute('data-myact'):null;
+      if(pb){
+        var pid=el.getAttribute('data-id')||'';
+        if(pb==='permitDone') sbOwnerPatch('permit_requests','?id=eq.'+pid,{status:'delivered'},function(){});
+        else if(pb==='permitReject') sbOwnerPatch('permit_requests','?id=eq.'+pid,{status:'rejected'},function(){});
+        else if(pb==='cardApprove'||pb==='cardReject'){
+          var cid=pid; if(!cid && S.cardApps && S.cardApps.length) cid=S.cardApps[0].id;
+          if(cid) sbOwnerPatch('card_requests','?id=eq.'+cid,{status:(pb==='cardApprove'?'approved':'rejected')},function(){});
+        }
+        else if(pb==='jobReqContact') cloudReqState(pid,'contacted');
+        else if(pb==='jobReqReject') cloudReqState(pid,'rejected');
+        else if(pb==='cloudDisc'){
+          var did=el.getAttribute('data-id'), inp=$('disc_'+did);
+          var v=inp?parseInt(inp.value,10):0; if(isNaN(v)) v=0; if(v<0) v=0; if(v>100) v=100;
+          sbOwnerPatch('card_requests','?id=eq.'+did,{discount_pct:v},function(e4){ if(!e4 && inp) inp.blur(); });
+        }
+      }
+      var pa=el.getAttribute?el.getAttribute('data-act'):null;
+      if(pa==='subFile'){
+        var sid=el.getAttribute('data-id'), kind=el.getAttribute('data-kind');
+        var sub=null, ss=S.submissions||[];
+        for(var q=0;q<ss.length;q++){ if(ss[q].id===sid){ sub=ss[q]; break; } }
+        if(sub && sub.cloud && !((sub.docs||{})[kind])){
+          if(e.preventDefault) e.preventDefault(); if(e.stopPropagation) e.stopPropagation();
+          ownerOpenDoc(sub.id, kind); return;
+        }
+      }
+      el=el.parentNode;
+    }
+  },true);
+})();
+try{ cloudBoot(); }catch(e){}
 </script>
 <script>
 /* ---------- welcome (light registration: name + phone) ---------- */
