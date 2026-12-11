@@ -301,7 +301,7 @@ T.ar = {
   secPersonal:'البيانات الشخصية', secSea:'بيانات العمل البحري', secDocs:'الأوراق والملفات',
   saveProfile:'حفظ البيانات', profileSaved:'تم حفظ بياناتك على التليفون', 
   exportFile:'ملف التسجيل (طباعة/PDF)', sendToCompany:'إرسال ملفي لكروڤين',
-  dataNote:'بياناتك محفوظة على تليفونك فقط (في المتصفح) وليست مرفوعة على أي سيرفر. عشان كروڤين تستلم ملفك، استخدم أزرار الإرسال فوق.',
+  dataNote:'بياناتك بتتخزن على تليفونك، وبتتبعت لحسابك على السيرفر عشان تظهر في لوجة الشركة. صورك وأوراقك في مكان خاص بيك انت والمالك بس.',
   clearData:'مسح كل بياناتي', confirmClear:'متأكد؟ ده هيمسح كل بياناتك من التليفون.',
   chatTitle:'مساعد كروڤين', chatSub:'اسأل عن الشهادات والرتب والشحن', chatPh:'اكتب سؤالك...', send:'إرسال',
   chatHello:'أهلاً! أنا مساعد كروڤين. اسألني عن الشهادات، الرتب، أوراق البحار، أو الشحن — أو اختار سؤال من اللي تحت.',
@@ -350,7 +350,7 @@ T.en = {
   secPersonal:'Personal details', secSea:'Sea service', secDocs:'Documents & files',
   saveProfile:'Save details', profileSaved:'Saved on this phone',
   exportFile:'Registration file (print/PDF)', sendToCompany:'Send my file to Crewvane',
-  dataNote:'Your data is stored on this phone only (in the browser) and is not uploaded to any server. To send it to Crewvane use the buttons above.',
+  dataNote:'Your data is saved on your phone and sent to your own account on the server so the company console can see it. Your photos and papers sit in a private place only you and the owner can open.',
   clearData:'Erase all my data', confirmClear:'Are you sure? This deletes all your data from this phone.',
   chatTitle:'Crewvane assistant', chatSub:'Ask about certificates, ranks and shipping', chatPh:'Type your question...', send:'Send',
   chatHello:'Hi! I am the Crewvane assistant. Ask me about certificates, ranks, seafarer documents or shipping — or pick a question below.',
@@ -361,6 +361,7 @@ T.en = {
 function t(k){ var d=T[S.lang]||T.ar; return (d[k]!==undefined?d[k]:(T.ar[k]!==undefined?T.ar[k]:k)); }
 function tt(k,map){ var s=t(k); for(var p in map){ if(map.hasOwnProperty(p)){ s=s.split('{'+p+'}').join(map[p]); } } return s; }
 function L(o){ if(!o) return ''; return S.lang==='en' ? (o.en||o.ar||'') : (o.ar||o.en||''); }
+function LT(v){ return (v&&typeof v==='object')?L(v):(v||''); }
 </script>
 <script>
 /* ---------- reference data ---------- */
@@ -1078,7 +1079,7 @@ var KB=[
  {k:['بري','truck','land'],a:'الشحن البري مناسب للدول المتصلة بطرق، وبيتحسب بالمتر أو بالطن حسب نوع التحميل. محتاج أوراق الترانزيت والتخليص في كل حدود.',e:'Land freight suits countries connected by road and is priced per cbm or per ton depending on the load. It needs transit and customs papers at each border.'},
  {k:['بضاعة خطرة','dg','dangerous','خطرة'],a:'البضائع الخطرة (DG) لازم تتعلن وتتغلف وتتعلّم حسب كود IMDG، ومينفعش تتحجز كبضاعة عادية. لو عندك DG، اختار «نعم» في نموذج الحجز وهنراجعها.',e:'Dangerous goods must be declared, packed and labelled under the IMDG Code and cannot be booked as ordinary cargo. Mark Yes in the booking form and we will review it.'},
  {k:['كروڤين','الشركة','company','crewvane'],a:'كروڤين منصة للبحارة: فرص عمل وتصاريح، حجز شحنات بحري وبري وجوي، شهادات وتنبيهات قبل الانتهاء، وملف بحار موثّق. الفريق بيراجع أوراقك وبيتواصل معاك على واتساب.',e:'CREWVANE is a seafarers platform: jobs and permits, sea/land/air shipment booking, certificates with expiry alerts, and a verified seafarer file. The team reviews your papers and contacts you on WhatsApp.'},
- {k:['بياناتي','خصوصية','privacy','data'],a:'بياناتك وأوراقك محفوظة على تليفونك فقط جوه المتصفح، مش مرفوعة على أي سيرفر. عشان كروڤين تستلم ملفك، اضغط «إرسال ملفي لكروڤين». لو مسحت بيانات المتصفح، البيانات تروح — فخد نسخة بالطباعة/PDF.',e:'Your data and documents are stored only on this phone in the browser, not uploaded to any server. To send your file to Crewvane use the Send button. Clearing browser data deletes it, so keep a PDF copy.'},
+ {k:['بياناتي','خصوصية','privacy','data'],a:'بياناتك وأوراقك بتتخزن على تليفونك، وبتتبعت لحسابك على السيرفر عشان كروڤين تشوف ملفك في لوجتها. صورك وأوراقك في مكان خاص بيك انت والمالك بس. لو مسحت بيانات المتصفح، خد نسخة PDF قبلها.',e:'Your data and documents are saved on your phone and sent to your own account on the server so Crewvane can see your file in its console. Your photos and papers sit in a private place only you and the owner can open. If you clear browser data, keep a PDF copy first.'},
  {k:['تنبيه','انذار','alert','expiry','انتهاء'],a:'الأبلكيشن بيحسب الأيام المتبقية لكل شهادة، وبيظهر تنبيه أحمر لو فاضل ٣٠ يوم أو أقل. وتقدر تنزّل تنبيه للتقويم (٣٠ يوم و٧ أيام قبل الانتهاء) عشان تليفونك ينبهك حتى لو الأبلكيشن مقفول.',e:'The app counts the days left on every certificate and shows a red alert at 30 days or less. You can also download a calendar alert (30 and 7 days before) so your phone notifies you even when the app is closed.'},
  {k:['مواعيد','وقت','hours','open'],a:'للتواصل السريع: ابعت رسالة من «لوحة التواصل» أو واتساب. العنوان: تعاونيات سموحة، الإسكندرية — جنب مديرية الأمن.',e:'To reach us: book an appointment in Services → Company, or send a WhatsApp message. Address: Smouha, Alexandria.'}
 ];
@@ -2185,17 +2186,71 @@ ICON.board='<circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.2 2.9-5.2 6.5-5.
 TABS=[['home','home','الرئيسية'],['board','board','لوحة التواصل'],['work','doc','شغلي'],['logi','box','اللوجستيك'],['profile','user','ملفي']];
 T.en['لوحة التواصل']='Community';
 
+
+/* sample board posts: keep them bilingual, and clean up anything stored by an older build */
+var DEMO_BOARD={
+  b1:{name:{ar:'محمود — بحار ماهر',en:'Mahmoud — AB'},
+      text:{ar:'وصلت الإسكندرية النهاردة بعد ٤ شهور في البحر. أول حاجة عملتها إني نمت ١٢ ساعة. ربنا يعين اللي لسه في الطريق.',
+            en:'Reached Alexandria today after four months at sea. First thing I did was sleep twelve hours. Strength to everyone still out there.'},
+      cname:{ar:'كريم — مهندس ثالث',en:'Karim — Third Engineer'},
+      ctext:{ar:'حمد لله على السلامة يا محمود',en:'Welcome back, Mahmoud'}},
+  b2:{name:{ar:'سيد — ضابط أول',en:'Sayed — Chief Officer'},
+      text:{ar:'حد يعرف أكاديمية في الإسكندرية بتعمل تجديد شهادة الكفاءة من غير ما تستنى شهر؟',
+            en:'Anyone know an academy in Alexandria that renews a COC without a month-long wait?'}}
+};
+
+function fixJsonText(v){
+  if(typeof v!=='string') return v;
+  var t=v.replace(/^\s+/,'');
+  if(t.charAt(0)!=='{' || t.indexOf('"ar"')<0 && t.indexOf('"en"')<0) return v;
+  try{
+    var o=JSON.parse(t);
+    if(o && (o.ar||o.en)) return {ar:o.ar||o.en, en:o.en||o.ar};
+  }catch(e){}
+  return v;
+}
+
+function boardMigrate(){
+  var b=S.board||[], seen={}, out=[], changed=false;
+  for(var z=0;z<b.length;z++){
+    var q=b[z]; if(!q) continue;
+    var t2=fixJsonText(q.text), n2=fixJsonText(q.name);
+    if(t2!==q.text){ q.text=t2; changed=true; }
+    if(n2!==q.name){ q.name=n2; changed=true; }
+    var cm=q.comments||[];
+    for(var zc=0;zc<cm.length;zc++){
+      var ct=fixJsonText(cm[zc].text), cn=fixJsonText(cm[zc].name);
+      if(ct!==cm[zc].text){ cm[zc].text=ct; changed=true; }
+      if(cn!==cm[zc].name){ cm[zc].name=cn; changed=true; }
+    }
+  }
+  for(var i=0;i<b.length;i++){
+    var p=b[i];
+    if(!p){ continue; }
+    if(p.sample && DEMO_BOARD[p.id]){
+      if(seen[p.id]){ changed=true; continue; }   /* an older copy of the same sample post */
+      seen[p.id]=1;
+      if(typeof p.text==='string'){ p.text=DEMO_BOARD[p.id].text; p.name=DEMO_BOARD[p.id].name; changed=true; }
+      if(p.comments && p.comments.length && typeof p.comments[0].text==='string' && DEMO_BOARD[p.id].ctext){
+        p.comments[0].text=DEMO_BOARD[p.id].ctext; p.comments[0].name=DEMO_BOARD[p.id].cname; changed=true;
+      }
+    }
+    out.push(p);
+  }
+  if(changed){ S.board=out; try{ LS.set('sst_board',S.board); }catch(e){} }
+}
 function boardSeed(){
+  boardMigrate();
   if(S.board) return;
   var now=new Date().getTime();
   S.board=[
-    {id:'b1',name:X('محمود — بحار ماهر','Mahmoud — AB'),avatar:'',at:new Date(now-3600e3*5).toISOString(),
-     text:X('وصلت الإسكندرية النهاردة بعد ٤ شهور في البحر. أول حاجة عملتها إني نمت ١٢ ساعة. ربنا يعين اللي لسه في الطريق.',
-            'Reached Alexandria today after four months at sea. First thing I did was sleep twelve hours. Strength to everyone still out there.'),
-     img:'',imgKB:0,likes:3,comments:[{name:X('كريم — مهندس ثالث','Karim — Third Engineer'),text:X('حمد لله على السلامة يا محمود','Welcome back, Mahmoud'),at:new Date(now-3600e3*4).toISOString()}],sample:true},
-    {id:'b2',name:X('سيد — ضابط أول','Sayed — Chief Officer'),avatar:'',at:new Date(now-3600e3*26).toISOString(),
-     text:X('حد يعرف أكاديمية في الإسكندرية بتعمل تجديد شهادة الكفاءة من غير ما تستنى شهر؟',
-            'Anyone know an academy in Alexandria that renews a COC without a month-long wait?'),
+    {id:'b1',name:{ar:'محمود — بحار ماهر',en:'Mahmoud — AB'},avatar:'',at:new Date(now-3600e3*5).toISOString(),
+     text:{ar:'وصلت الإسكندرية النهاردة بعد ٤ شهور في البحر. أول حاجة عملتها إني نمت ١٢ ساعة. ربنا يعين اللي لسه في الطريق.',
+           en:'Reached Alexandria today after four months at sea. First thing I did was sleep twelve hours. Strength to everyone still out there.'},
+     img:'',imgKB:0,likes:3,comments:[{name:{ar:'كريم — مهندس ثالث',en:'Karim — Third Engineer'},text:{ar:'حمد لله على السلامة يا محمود',en:'Welcome back, Mahmoud'},at:new Date(now-3600e3*4).toISOString()}],sample:true},
+    {id:'b2',name:{ar:'سيد — ضابط أول',en:'Sayed — Chief Officer'},avatar:'',at:new Date(now-3600e3*26).toISOString(),
+     text:{ar:'حد يعرف أكاديمية في الإسكندرية بتعمل تجديد شهادة الكفاءة من غير ما تستنى شهر؟',
+           en:'Anyone know an academy in Alexandria that renews a COC without a month-long wait?'},
      img:'',imgKB:0,likes:1,comments:[],sample:true}
   ];
   LS.set('sst_board',S.board);
@@ -2283,8 +2338,8 @@ function viewBoard(){
   var list=S.board||[];
   for(var i=0;i<list.length;i++){
     var p=list[i], open=(S.openPost===p.id);
-    h+='<div class="post"><div class="hd2">'+avatarHTML(p.avatar,p.name)+'<div class="grow"><div class="nm2">'+(p.sample?'<span class="badgesm">'+esc(t('sample'))+'</span>':'')+esc(p.name)+'</div><div class="tm">'+esc(relTime(p.at))+'</div></div></div>';
-    if(p.text) h+='<div class="tx">'+esc(p.text)+'</div>';
+    h+='<div class="post"><div class="hd2">'+avatarHTML(p.avatar,LT(p.name))+'<div class="grow"><div class="nm2">'+(p.sample?'<span class="badgesm">'+esc(t('sample'))+'</span>':'')+esc(LT(p.name))+'</div><div class="tm">'+esc(relTime(p.at))+'</div></div></div>';
+    if(p.text) h+='<div class="tx">'+esc(LT(p.text))+'</div>';
     if(p.img){
       if(S.shownImg===p.id) h+='<img class="ph" src="'+p.img+'" alt="">';
       else h+='<div class="imgHold" data-myact="bdShowImg" data-id="'+esc(p.id)+'">'+esc(X('صورة — ','Photo — '))+'<b>'+p.imgKB+' '+esc(X('ك.ب','KB'))+'</b><br>'+esc(X('اضغط لعرضها (مش بتنزل لوحدها)','tap to load it (it does not download by itself)'))+'</div>';
@@ -2294,7 +2349,7 @@ function viewBoard(){
     if(open){
       h+='<div class="cmts">';
       var cs=p.comments||[];
-      for(var k=0;k<cs.length;k++){ h+='<div class="cmt"><b>'+esc(cs[k].name)+'</b> '+esc(cs[k].text)+'</div>'; }
+      for(var k=0;k<cs.length;k++){ h+='<div class="cmt"><b>'+esc(LT(cs[k].name))+'</b> '+esc(LT(cs[k].text))+'</div>'; }
       if(!cs.length) h+='<div class="cmt">'+esc(X('مفيش تعليقات لسه','No comments yet'))+'</div>';
       h+='<div class="cmtIn"><input id="bdCmt_'+esc(p.id)+'" type="text" placeholder="'+esc(X('اكتب تعليق','Write a comment'))+'"><button type="button" data-myact="bdCmt" data-id="'+esc(p.id)+'">'+esc(X('إرسال','Send'))+'</button></div></div>';
     }
@@ -2307,7 +2362,7 @@ function viewMember(){
   var p=(S.board||[])[S.memberIdx]||null;
   if(!p) return pageHead(X('بحار','Seafarer'),'');
   var h='<div class="shead"><button class="bk" type="button" data-go="board">'+X('›','‹')+'</button><div class="si">'+ic('board',20)+'</div><div class="tt2"><h1>'+esc(X('بروفايل البحار','Seafarer profile'))+'</h1><div class="ss">'+esc(X('الاسم والصورة بس','Name and photo only'))+'</div></div></div>';
-  h+='<div class="memberCard">'+avatarHTML(p.avatar,p.name,'bigAv')+'<h2>'+esc(p.name)+'</h2><div class="only">'+esc(X('ده كل اللي بيظهر للبحارة: الاسم والصورة — مفيش رتبة ولا أوراق ولا رقم','This is all other seafarers see: name and photo. No rank, no papers, no phone number.'))+'</div></div>';
+  h+='<div class="memberCard">'+avatarHTML(p.avatar,LT(p.name),'bigAv')+'<h2>'+esc(LT(p.name))+'</h2><div class="only">'+esc(X('ده كل اللي بيظهر للبحارة: الاسم والصورة — مفيش رتبة ولا أوراق ولا رقم','This is all other seafarers see: name and photo. No rank, no papers, no phone number.'))+'</div></div>';
   return h;
 }
 /* ---- home: board strip ---- */
@@ -2569,8 +2624,8 @@ function loadDemo(){
   var d2=new Date(); d2.setDate(d2.getDate()+240);
   var d3=new Date(); d3.setDate(d3.getDate()+430);
   var d0=new Date(); d0.setDate(d0.getDate()-12);
-  S.account={name:'أحمد محمود السيد',phone:'+201036653108'};
-  S.profile={name:'أحمد محمود السيد',phone:'+201036653108',rank:'ضابط ثاني',nationality:'مصري',dob:'1990-05-12',
+  S.account={name:'أحمد محمود السيد',phone:'+201000000000'};
+  S.profile={name:'أحمد محمود السيد',phone:'+201000000000',rank:'ضابط ثاني',nationality:'مصري',dob:'1990-05-12',
     passportNo:'A1234567',seamanNo:'SB-77120',address:'الإسكندرية',emergency:'+201000000000',
     experience:'6',vessels:'جنرال كارجو · ناقلات',availableFrom:todayISO(),docs:S.profile.docs||{}};
   S.certs=[
@@ -2616,10 +2671,10 @@ function loadDemo(){
   });
 }
 function clearDemo(){
-  var keys=['sst_profile','sst_certs','sst_permits','sst_requests','sst_benefits','sst_cardapp','sst_status','sst_jobapps','sst_jobreqs','sst_submissions','sst_jobs','sst_broadcasts','sst_demo'];
+  var keys=['sst_profile','sst_certs','sst_permits','sst_requests','sst_benefits','sst_cardapp','sst_status','sst_jobapps','sst_jobreqs','sst_submissions','sst_jobs','sst_broadcasts','sst_board','sst_demo'];
   for(var i=0;i<keys.length;i++) LS.del(keys[i]);
   S.profile={docs:{}}; S.certs=[]; S.permits=[]; S.requests=[]; S.benefits=[]; S.cardApp={state:'none'};
-  S.status={state:'unverified'}; S.jobapps=[]; S.jobreqs=[]; S.demo=false;
+  S.status={state:'unverified'}; S.jobapps=[]; S.jobreqs=[]; S.demo=false; S.board=[];
   S.account=LS.get('sst_account',S.account);
   render();
 }
@@ -3298,7 +3353,7 @@ function ownHome(){
   for(var f1=0;f1<subs.length;f1++){ feed.push([subs[f1].at||0, (subs[f1].name||'—')+' — '+(subs[f1].state==='approved'?X('اتوثّق','verified'):(subs[f1].state==='rejected'?X('اترفض','rejected'):X('سجّل وساب أوراقه','registered and left his papers')))]); }
   for(var f2=0;f2<pl.length;f2++){ feed.push([pl[f2].date?new Date(pl[f2].date).getTime():0, (pl[f2].name||'—')+' — '+X('تصريح عمل: ','work permit: ')+permitStateLabel(pl[f2].state)]); }
   for(var f3=0;f3<bl.length;f3++){ feed.push([bl[f3].at?new Date(bl[f3].at).getTime():0, (bl[f3].place||'—')+' — '+(bl[f3].state==='active'?X('خصم مفعّل','discount active'):(bl[f3].state==='rejected'?X('خصم مرفوض','discount rejected'):X('طلب خصم جديد','new discount request')))]); }
-  for(var f4=0;f4<(S.board||[]).length;f4++){ var bp=S.board[f4]; feed.push([bp.at?new Date(bp.at).getTime():0, X('منشور على اللوحة: ','Board post: ')+(bp.text||'').slice(0,40)]); }
+  for(var f4=0;f4<(S.board||[]).length;f4++){ var bp=S.board[f4]; feed.push([bp.at?new Date(bp.at).getTime():0, X('منشور على اللوحة: ','Board post: ')+LT(bp.text).slice(0,40)]); }
   feed.sort(function(a,b){ return b[0]-a[0]; });
   if(feed.length){
     h+='<div class="sec"><h2>'+esc(X('آخر حركة','Latest activity'))+'</h2><span class="more">'+feed.length+'</span></div>';
@@ -3313,7 +3368,7 @@ function ownQueue(){
   var any=false;
   for(var i=0;i<subs.length;i++){
     var s=subs[i]; if(s.state!=='pending') continue; any=true;
-    h+='<div class="ownRow"><b>'+esc(s.name||'—')+'</b><div class="m">'+esc(rk(s.rank||''))+' · '+ltr(s.phone||'')+' · '+esc(fmtDate(s.at?new Date(s.at).toISOString().slice(0,10):''))+'</div>';
+    h+='<div class="ownRow"><b>'+esc(s.name||'—')+(s.firstTime?' <span class="pill gold">'+esc(X('أول مرة','First time'))+'</span>':'')+'</b><div class="m">'+esc(rk(s.rank||''))+' · '+ltr(s.phone||'')+' · '+esc(fmtDate(s.at?new Date(s.at).toISOString().slice(0,10):''))+'</div>';
     h+='<div class="grid" style="margin:8px -4px 0">';
     var keys=['selfie','passport','seabook','coc','medical'];
     for(var k=0;k<keys.length;k++){
@@ -3424,8 +3479,8 @@ function ownBoard(){
   if(!posts.length) return h+'<div class="empty">'+esc(X('مفيش منشورات','No posts'))+'</div>';
   for(var i=0;i<posts.length;i++){
     var p=posts[i];
-    h+='<div class="ownRow"><b>'+esc(p.name)+'</b><div class="m">'+esc(relTime(p.at))+'</div>';
-    h+='<div class="tx" style="font-size:12.5px;margin-top:6px">'+esc(String(p.text||'').slice(0,180))+'</div>';
+    h+='<div class="ownRow"><b>'+esc(LT(p.name))+'</b><div class="m">'+esc(relTime(p.at))+'</div>';
+    h+='<div class="tx" style="font-size:12.5px;margin-top:6px">'+esc(LT(p.text).slice(0,180))+'</div>';
     h+='<div style="margin-top:8px"><button class="btn ghost sm" type="button" data-myact="postHide" data-id="'+esc(p.id)+'">'+esc(p.hidden?X('إظهار','Show'):X('إخفاء','Hide'))+'</button> <button class="btn danger sm" type="button" data-myact="postDel" data-id="'+esc(p.id)+'">'+esc(X('حذف','Delete'))+'</button></div></div>';
   }
   return h;
@@ -3643,8 +3698,8 @@ function viewBoard(){
   for(var i=0;i<list.length;i++){
     var p=list[i]; if(p.hidden) continue;
     var open=(S.openPost===p.id);
-    h+='<div class="post"><div class="hd2">'+avatarHTML(p.avatar,p.name)+'<div class="grow"><div class="nm2">'+(p.sample?'<span class="badgesm">'+esc(t('sample'))+'</span>':'')+esc(p.name)+'</div><div class="tm">'+esc(relTime(p.at))+'</div></div></div>';
-    if(p.text) h+='<div class="tx">'+esc(p.text)+'</div>';
+    h+='<div class="post"><div class="hd2">'+avatarHTML(p.avatar,LT(p.name))+'<div class="grow"><div class="nm2">'+(p.sample?'<span class="badgesm">'+esc(t('sample'))+'</span>':'')+esc(LT(p.name))+'</div><div class="tm">'+esc(relTime(p.at))+'</div></div></div>';
+    if(p.text) h+='<div class="tx">'+esc(LT(p.text))+'</div>';
     if(p.img){
       if(S.shownImg===p.id) h+='<img class="ph" src="'+p.img+'" alt="">';
       else h+='<div class="imgHold" data-myact="bdShowImg" data-id="'+esc(p.id)+'">'+esc(X('صورة — ','Photo — '))+'<b>'+p.imgKB+' '+esc(X('ك.ب','KB'))+'</b><br>'+esc(X('اضغط لعرضها (مش بتنزل لوحدها)','tap to load it (it does not download by itself)'))+'</div>';
@@ -3654,7 +3709,7 @@ function viewBoard(){
     if(open){
       h+='<div class="cmts">';
       var cs=p.comments||[];
-      for(var k=0;k<cs.length;k++){ h+='<div class="cmt"><b>'+esc(cs[k].name)+'</b> '+esc(cs[k].text)+'</div>'; }
+      for(var k=0;k<cs.length;k++){ h+='<div class="cmt"><b>'+esc(LT(cs[k].name))+'</b> '+esc(LT(cs[k].text))+'</div>'; }
       if(!cs.length) h+='<div class="cmt">'+esc(X('مفيش تعليقات لسه','No comments yet'))+'</div>';
       h+='<div class="cmtIn"><input id="bdCmt_'+esc(p.id)+'" type="text" placeholder="'+esc(X('اكتب تعليق','Write a comment'))+'"><button type="button" data-myact="bdCmt" data-id="'+esc(p.id)+'">'+esc(X('إرسال','Send'))+'</button></div></div>';
     }
@@ -3805,21 +3860,20 @@ function sbBar(){
   try{
     var n=sbQueue().length, el=$('syncBar');
     if(!dbOn()){ if(el&&el.parentNode) el.parentNode.removeChild(el); return; }
-    if(!n && !S.offline){ if(el&&el.parentNode) el.parentNode.removeChild(el); return; }
+    if(!n){ if(el&&el.parentNode) el.parentNode.removeChild(el); return; }
     if(!el){
       el=document.createElement('div'); el.id='syncBar';
       el.style.cssText='position:fixed;left:0;right:0;bottom:56px;z-index:60;background:#8a5a12;color:#fff;font-size:12px;padding:7px 12px;text-align:center;font-family:inherit';
       document.body.appendChild(el);
     }
-    el.innerHTML = n ? esc(X(n+' حاجة لسه ما اتزامنتش — هتتبعت لما النت يرجع',n+' change(s) not synced yet — will send when the network is back'))
-                     : esc(X('مفيش نت — بتشوف آخر نسخة محفوظة على التليفون','No network — showing the copy saved on this phone'));
+    el.innerHTML = esc(X(n+' حاجة لسه ما اتزامنتش — هتتبعت لما النت يرجع',n+' change(s) not synced yet — will send when the network is back'));
   }catch(e){}
 }
 /* ---------- mapping ---------- */
 function sbProfileRow(uid,p){
   p=p||{};
   var docs=p.docs||{};
-  var row={ id:uid, full_name:p.name||'', phone:p.phone||'', rank:p.rank||'',
+  var row={ id:uid, first_time:(typeof firstTime==='function'?!!firstTime():false), full_name:p.name||'', phone:p.phone||'', rank:p.rank||'',
             seafarer_book_no:p.seamanNo||'', nationality:p.nationality||'',
             selfie_path: p._selfiePath||'', passport_photo_path: p._passportPath||'' };
   var exp=p.exp||'', av=p.avail||'';
@@ -3879,13 +3933,22 @@ function sbSyncRest(){
     var row={user_id:uid,job_id:a.jobId,status:'pending',note:(a.note||'')};
     sbInsert('job_applications',row,function(err){ if(!err){ sbMark('apps',a.id||a.jobId); a.cloud=true; } else sbQueuePush({table:'job_applications',row:row,k:'app_'+(a.id||a.jobId)}); });
   })(ja[j]); }
-  /* standing applications -> hidden post carrying the payload */
+  /* standing applications -> job_applications with job_id left empty */
   var jr=S.jobreqs||[];
   for(var k=0;k<jr.length;k++){ (function(q){
     if(q.cloud||sbDone('reqs',q.id)) return;
-    var payload={t:'apply',rank:q.rank||'',exp:q.exp||'',avail:q.avail||'',certs:q.certs||[],firstTime:!!q.firstTime,name:q.name||'',phone:q.phone||'',at:q.at||new Date().getTime(),state:'new'};
-    var row={user_id:uid,body:'[[APPLY]]'+JSON.stringify(payload),is_hidden:true};
-    sbInsert('posts',row,function(err){ if(!err){ sbMark('reqs',q.id); q.cloud=true; } else sbQueuePush({table:'posts',row:row,k:'req_'+q.id}); });
+    var payload={kind:'open',rank:q.rank||'',exp:q.exp||'',avail:q.avail||'',certs:q.certs||[],firstTime:!!q.firstTime,name:q.name||'',phone:q.phone||'',at:q.at||new Date().getTime(),state:'new'};
+    var row={user_id:uid,job_id:null,status:'pending',note:JSON.stringify(payload)};
+    sbInsert('job_applications',row,function(err){
+      if(!err){ sbMark('reqs',q.id); q.cloud=true; return; }
+      var m=String(err||'');
+      if(/duplicate|unique|one per|23505/i.test(m)){
+        q.refused=true;
+        if(!S.applyNote){ S.applyNote=X('عندك تقديم عام واحد بالفعل — مش محتاج تبعته تاني.','You already have one standing application — no need to send another.'); try{ render(); }catch(e){} }
+        return;
+      }
+      sbQueuePush({table:'job_applications',row:row,k:'req_'+q.id});
+    });
   })(jr[k]); }
   /* shipments */
   var rq=S.requests||[];
@@ -3895,7 +3958,7 @@ function sbSyncRest(){
     sbInsert('shipment_requests',row,function(err){ if(!err){ sbMark('reqs2',r.id); r.cloud=true; } else sbQueuePush({table:'shipment_requests',row:row,k:'ship_'+r.id}); });
   })(rq[m]); }
   /* board posts */
-  var po=S.posts||[];
+  var po=S.board||[];
   for(var n=0;n<po.length;n++){ (function(p){
     if(p.cloud||sbDone('posts',p.id)) return;
     var send=function(path){
@@ -3910,6 +3973,21 @@ function sbSyncRest(){
 }
 var sbTimer=null;
 function cloudTouch(){ if(!dbOn()) return; if(sbTimer) clearTimeout(sbTimer); sbTimer=setTimeout(sbSyncAll,700); }
+
+var _srT=null;
+function safeRender(){
+  try{
+    var a=document.activeElement;
+    if(a && (a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT')) return;   /* never rebuild under the user's fingers */
+    if(S && S.page==='welcome'){
+      var ins=document.querySelectorAll('#main input, #main textarea');
+      for(var i=0;i<ins.length;i++){ if(String(ins[i].value||'').length) return; }
+    }
+    if(_srT) clearTimeout(_srT);
+    _srT=setTimeout(function(){ _srT=null; try{ render(); }catch(e){} },120);
+  }catch(e){}
+}
+
 /* ---------- hydrate from the cloud ---------- */
 function sbHydrate(){
   if(!dbOn()) return;
@@ -3927,7 +4005,7 @@ function sbHydrate(){
       if(r.selfie_path){ p._selfiePath=r.selfie_path; }
       if(r.passport_photo_path){ p._passportPath=r.passport_photo_path; }
       try{ save(); }catch(x){}
-      try{ render(); }catch(x){}
+      safeRender();
     });
     sbRest('permit_requests','?select=*&user_id=eq.'+uid+'&order=created_at.desc',function(e,rows){
       if(e||!rows) return;
@@ -3937,14 +4015,14 @@ function sbHydrate(){
         var r=rows[j]; if(have[r.id]) continue;
         cur.push({id:r.id,date:(r.created_at||'').slice(0,10),name:(S.profile||{}).name||'',rank:(S.profile||{}).rank||'',state:(r.status==='delivered'?'delivered':(r.status==='rejected'?'rejected':'pending')),cloud:true,firstTime:/أول مرة|first/i.test(r.notes||'')});
       }
-      S.permits=cur; try{ save(); render(); }catch(x){}
+      S.permits=cur; try{ save(); }catch(x){} safeRender();
     });
     sbRest('card_requests','?select=*&user_id=eq.'+uid+'&order=created_at.desc&limit=1',function(e,rows){
       if(e||!rows||!rows.length) return;
       var r=rows[0];
       if(!S.cardApp||S.cardApp.state==='none'){
         S.cardApp={state:(r.status==='approved'?'approved':(r.status==='rejected'?'rejected':'pending')),at:(r.created_at||'').slice(0,10),name:(S.profile||{}).name||'',rank:(S.profile||{}).rank||'',cloud:true,discount:r.discount_pct||0};
-        try{ save(); render(); }catch(x){}
+        try{ save(); }catch(x){} safeRender();
       }
     });
     sbRest('jobs','?select=*&order=created_at.desc&limit=40',function(e,rows){
@@ -3953,7 +4031,24 @@ function sbHydrate(){
       for(var i=0;i<rows.length;i++){ var r=rows[i];
         out.push({id:r.id,rank:r.rank||r.title||'',vessel:r.company||'',route:r.location||'',salary:r.salary||'',desc:r.description||'',exp:'',requires:['selfie','passport'],cloud:true});
       }
-      S.cloudJobs=out; try{ render(); }catch(x){}
+      S.cloudJobs=out; safeRender();
+    });
+    sbRest('job_applications','?select=*&user_id=eq.'+uid+'&order=created_at.desc',function(e,rows){
+      if(e||!rows) return;
+      var apps=[],reqs=[];
+      for(var i=0;i<rows.length;i++){ var r=rows[i];
+        if(!r.job_id){
+          var d={}; try{ d=JSON.parse(r.note||'{}'); }catch(x){ d={}; }
+          reqs.push({id:r.id,at:new Date(r.created_at||Date.now()).getTime(),date:(r.created_at||'').slice(0,10),kind:'open',name:d.name||(S.profile||{}).name||'',phone:d.phone||(S.profile||{}).phone||'',rank:d.rank||(S.profile||{}).rank||'',exp:d.exp||'',avail:d.avail||'',certs:d.certs||[],firstTime:!!d.firstTime,state:(r.status==='rejected'?'rejected':(r.status==='accepted'?'contacted':'new')),docs:{},cloud:true});
+        } else {
+          apps.push({id:r.id,jobId:r.job_id,rank:'',date:(r.created_at||'').slice(0,10),state:(r.status||'pending'),cloud:true});
+        }
+      }
+      var localReq=(S.jobreqs||[]).filter(function(x){ return !x.cloud; });
+      S.jobreqs=reqs.concat(localReq);
+      var localApps=(S.jobapps||[]).filter(function(x){ return !x.cloud; });
+      S.jobapps=apps.concat(localApps);
+      try{ save(); }catch(x){} safeRender();
     });
     sbRest('shipment_requests','?select=*&user_id=eq.'+uid+'&order=created_at.desc',function(e,rows){
       if(e||!rows) return;
@@ -3962,7 +4057,29 @@ function sbHydrate(){
       for(var j=0;j<rows.length;j++){ var r=rows[j]; if(have[r.id]) continue;
         cur.push({id:r.id,kind:'ship',mode:r.mode||'sea',date:(r.created_at||'').slice(0,10),summary:r.notes||'',from:r.from_place||'',to:r.to_place||'',cargo:r.cargo||'',cloud:true});
       }
-      S.requests=cur; try{ save(); render(); }catch(x){}
+      S.requests=cur; try{ save(); }catch(x){} safeRender();
+    });
+    sbRest('posts','?select=*&is_hidden=eq.false&order=created_at.desc&limit=40',function(e,rows){
+      if(e||!rows) return;
+      S.board=S.board||[];
+      var have={}; for(var i=0;i<S.board.length;i++) have[S.board[i].id]=1;
+      var ids=[], out=[];
+      for(var j=0;j<rows.length;j++){ var r=rows[j]; if(have[r.id]) continue;
+        out.push({id:r.id,name:'',body:r.body||'',text:r.body||'',img:'',imgKB:0,likes:0,comments:[],at:r.created_at||new Date().toISOString(),uid:r.user_id,cloud:true});
+        if(r.user_id) ids.push(r.user_id);
+      }
+      if(!out.length) return;
+      var merge=function(names){
+        for(var k=0;k<out.length;k++){ var nm=names[out[k].uid]; if(nm) out[k].name=nm; }
+        S.board=out.concat(S.board); safeRender();
+      };
+      if(ids.length){
+        sbRest('crew_public','?select=id,full_name,rank&id=in.('+ids.join(',')+')',function(e2,prow){
+          var names={};
+          if(!e2&&prow){ for(var m=0;m<prow.length;m++){ names[prow[m].id]=(prow[m].full_name||'')+(prow[m].rank?' · '+prow[m].rank:''); } }
+          merge(names);
+        });
+      } else merge({});
     });
     sbQueueFlush();
   });
@@ -3996,7 +4113,7 @@ function ownerLoadAll(cb){
     if(!e&&rows){ S.ownerCloud.ok=true;
       for(var i=0;i<rows.length;i++){ var r=rows[i];
         if(!r.full_name&&!r.phone) continue;
-        S.submissions.push({id:r.id,at:r.created_at?new Date(r.created_at).getTime():0,name:r.full_name||'',phone:r.phone||'',rank:r.rank||'',passportNo:'',seamanNo:r.seafarer_book_no||'',nationality:r.nationality||'',state:(r.is_complete?'approved':'pending'),reason:'',docs:{},cloud:true,selfiePath:r.selfie_path||'',passportPath:r.passport_photo_path||''});
+        S.submissions.push({id:r.id,at:r.created_at?new Date(r.created_at).getTime():0,name:r.full_name||'',phone:r.phone||'',rank:r.rank||'',passportNo:'',seamanNo:r.seafarer_book_no||'',nationality:r.nationality||'',state:(r.is_complete?'approved':'pending'),reason:'',docs:{},cloud:true,firstTime:!!r.first_time,selfiePath:r.selfie_path||'',passportPath:r.passport_photo_path||''});
       }
     }
     done();
@@ -4015,7 +4132,12 @@ function ownerLoadAll(cb){
   });
   sbOwnerGet('job_applications','?select=*&order=created_at.desc&limit=200',function(e,rows){
     if(!e&&rows){ for(var i=0;i<rows.length;i++){ var r=rows[i];
-      S.jobapps.push({id:r.id,jobId:r.job_id,rank:(r.note||''),date:(r.created_at||'').slice(0,10),state:(r.status||'pending'),uid:r.user_id,cloud:true});
+      if(!r.job_id){
+        var d2={}; try{ d2=JSON.parse(r.note||'{}'); }catch(x2){ d2={}; }
+        S.jobreqs.push({id:r.id,at:new Date(r.created_at||Date.now()).getTime(),date:(r.created_at||'').slice(0,10),kind:'open',name:d2.name||'',phone:d2.phone||'',rank:d2.rank||'',exp:d2.exp||'',avail:d2.avail||'',certs:d2.certs||[],firstTime:!!d2.firstTime,state:(r.status==='rejected'?'rejected':(r.status==='accepted'?'contacted':'new')),docs:{},uid:r.user_id,cloud:true});
+      } else {
+        S.jobapps.push({id:r.id,jobId:r.job_id,rank:(r.note||''),date:(r.created_at||'').slice(0,10),state:(r.status||'pending'),uid:r.user_id,cloud:true});
+      }
     } }
     done();
   });
@@ -4087,14 +4209,17 @@ function cloudBoot(){
   }catch(e){}
   try{
     var _vo=viewOwner;
-    viewOwner=function(){ if(dbOn() && !sbOwnerSession()) return ownerCloudLogin(); return _vo(); };
+    viewOwner=function(){
+      if(dbOn() && !sbOwnerSession() && !sbRead('sst_owner_local')) return ownerCloudLogin();
+      return _vo();
+    };
   }catch(e){}
   document.addEventListener('click',function(e){
     var el=e.target||e.srcElement;
     while(el&&el!==document){
       var a=el.getAttribute?el.getAttribute('data-myact'):null;
       if(a==='owCloudIn'){ if(e.preventDefault) e.preventDefault(); ownerCloudIn(); return; }
-      if(a==='owLocal'){ if(e.preventDefault) e.preventDefault(); try{ LS.set('sst_owner',{ok:true,user:'local',hash:'o1',at:'local'}); }catch(x){} render(); return; }
+      if(a==='owLocal'){ if(e.preventDefault) e.preventDefault(); try{ LS.set('sst_owner',{ok:true,user:'local',hash:'o1',at:'local'}); sbWrite('sst_owner_local',1); }catch(x){} render(); return; }
       if(a==='ownerDoc'){ if(e.preventDefault) e.preventDefault(); ownerOpenDoc(el.getAttribute('data-uid'),el.getAttribute('data-kind')); return; }
       if(a==='cloudPermit'){ if(e.preventDefault) e.preventDefault();
         var id=el.getAttribute('data-id'), st=el.getAttribute('data-st');
@@ -4145,7 +4270,7 @@ function cloudBoot(){
     }
   },true);
 })();
-try{ cloudBoot(); }catch(e){}
+setTimeout(function(){ try{ cloudBoot(); }catch(e){} },400);
 </script>
 <script>
 /* ---------- welcome (light registration: name + phone) ---------- */
@@ -4329,6 +4454,7 @@ function boot(){
   S.adminPin=LS.get('sst_adminpin','');
   S.permits=LS.get('sst_permits',[]);
   S.jobreqs=LS.get('sst_jobreqs',[]);
+  S.board=LS.get('sst_board',null);
   S.demo=!!LS.get('sst_demo',false);
   S.cardApp=LS.get('sst_cardapp',{state:'none'});
   if(!S.lang){ S.lang=(String(navigator.language||'ar').toLowerCase().indexOf('ar')===0)?'ar':'en'; }
